@@ -1,628 +1,414 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Wagi Płyt HPL</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons (SVG fallback w kodzie) -->
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        industrial: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            200: '#e2e8f0',
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748b',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#1e293b',
-                            900: '#0f172a',
-                        },
-                        amber: {
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Ukrycie strzałek w polach number dla czystszego wyglądu */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        /* Płynne przejścia */
-        .transition-theme {
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-        }
-    </style>
-</head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-theme pb-12">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Kalkulator wagi płyt HPL</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --chip: #e2e8f0;
+      --chip-active: #0284c7;
+      --chip-active-text: #ffffff;
+      --danger: #dc2626;
+      --result-bg: #f0f9ff;
+    }
 
-    <!-- Nagłówek -->
-    <header class="bg-slate-900 text-white border-b-4 border-amber-500 sticky top-0 z-30 shadow-md">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="bg-amber-500 text-slate-950 p-2 rounded-lg font-extrabold text-xl leading-none tracking-tighter">
-                    HPL
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">Kalkulator Wagi Płyt</h1>
-                    <p class="text-xs text-slate-400">Przelicznik gęstości: <span id="headerDensityBadge" class="text-amber-400 font-semibold">1,45 kg/m² / mm</span></p>
-                </div>
-            </div>
-            
-            <!-- Przełącznik motywu -->
-            <button id="themeToggle" type="button" aria-label="Przełącz motyw" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2 text-sm font-medium border border-slate-700">
-                <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-            </button>
-        </div>
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --chip: #334155;
+      --chip-active: #38bdf8;
+      --chip-active-text: #0f172a;
+      --danger: #f87171;
+      --result-bg: #0c4a6e33;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .grid-formats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-chip {
+      background: var(--chip);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .btn-chip.active {
+      background: var(--chip-active);
+      color: var(--chip-active-text);
+    }
+    .btn-chip small {
+      display: block;
+      font-weight: 400;
+      opacity: 0.85;
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .thickness-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .thickness-grid .btn-chip {
+      padding: 6px 10px;
+      min-width: 44px;
+      font-size: 0.85rem;
+    }
+    .result-box {
+      background: var(--result-bg);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .result-main { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .result-sub { font-size: 0.82rem; color: var(--muted); }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-icon {
+      background: var(--chip);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    td.num, th.num { text-align: right; }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Kalkulator wagi płyt HPL</h1>
+      <button class="btn-icon" id="themeToggle" title="Zmień motyw">🌙 / ☀️</button>
     </header>
 
-    <!-- Główny kontener -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- LEWA KOLUMNA: Parametry wejściowe -->
-            <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-6">
-                
-                <!-- 1. Wybór formatu -->
-                <div>
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Format płyty</label>
-                        <span class="text-xs font-medium text-slate-400 dark:text-slate-500" id="selectedFormatDimText">1300 × 3050 mm</span>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="formatButtons">
-                        <button type="button" data-format="30" data-w="1300" data-l="3050" class="format-btn active text-left p-3.5 rounded-xl border-2 transition cursor-pointer">
-                            <div class="text-lg font-extrabold leading-none mb-1">30</div>
-                            <div class="text-xs opacity-80 font-medium">1300 × 3050</div>
-                            <div class="text-[11px] opacity-60 mt-1">3,965 m²</div>
-                        </button>
-                        <button type="button" data-format="42" data-w="1300" data-l="4200" class="format-btn text-left p-3.5 rounded-xl border-2 transition cursor-pointer">
-                            <div class="text-lg font-extrabold leading-none mb-1">42</div>
-                            <div class="text-xs opacity-80 font-medium">1300 × 4200</div>
-                            <div class="text-[11px] opacity-60 mt-1">5,460 m²</div>
-                        </button>
-                        <button type="button" data-format="46" data-w="1610" data-l="4200" class="format-btn text-left p-3.5 rounded-xl border-2 transition cursor-pointer">
-                            <div class="text-lg font-extrabold leading-none mb-1">46</div>
-                            <div class="text-xs opacity-80 font-medium">1610 × 4200</div>
-                            <div class="text-[11px] opacity-60 mt-1">6,762 m²</div>
-                        </button>
-                        <button type="button" data-format="48" data-w="1860" data-l="4200" class="format-btn text-left p-3.5 rounded-xl border-2 transition cursor-pointer">
-                            <div class="text-lg font-extrabold leading-none mb-1">48</div>
-                            <div class="text-xs opacity-80 font-medium">1860 × 4200</div>
-                            <div class="text-[11px] opacity-60 mt-1">7,812 m²</div>
-                        </button>
-                        <button type="button" data-format="custom" class="format-btn col-span-2 sm:col-span-2 text-left p-3.5 rounded-xl border-2 transition cursor-pointer flex items-center justify-between">
-                            <div>
-                                <div class="text-base font-extrabold leading-none mb-1">Niestandardowy</div>
-                                <div class="text-xs opacity-80 font-medium">Wpisz własne wymiary w mm</div>
-                            </div>
-                            <svg class="w-6 h-6 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-                        </button>
-                    </div>
+    <div class="card">
+      <span class="label">Format płyty</span>
+      <div class="grid-formats" id="formatButtons">
+        <button class="btn-chip active" data-w="1300" data-l="3050" data-name="30">30<small>1300 × 3050 mm</small></button>
+        <button class="btn-chip" data-w="1300" data-l="4200" data-name="42">42<small>1300 × 4200 mm</small></button>
+        <button class="btn-chip" data-w="1610" data-l="4200" data-name="46">46<small>1610 × 4200 mm</small></button>
+        <button class="btn-chip" data-w="1860" data-l="4200" data-name="48">48<small>1860 × 4200 mm</small></button>
+        <button class="btn-chip" data-custom="true" data-name="Niestandard" style="grid-column: span 2;">Rozmiar niestandardowy</button>
+      </div>
 
-                    <!-- Pola dla formatu niestandardowego -->
-                    <div id="customDimensionsPanel" class="hidden mt-4 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-2 gap-4">
-                        <div>
-                            <label for="customWidth" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Szerokość (mm)</label>
-                            <input type="number" id="customWidth" min="1" step="1" value="1200" placeholder="np. 1200" class="w-full px-3.5 py-2.5 text-base font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-                        <div>
-                            <label for="customLength" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Długość (mm)</label>
-                            <input type="number" id="customLength" min="1" step="1" value="2400" placeholder="np. 2400" class="w-full px-3.5 py-2.5 text-base font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="border-slate-100 dark:border-slate-800">
-
-                <!-- 2. Grubość płyty -->
-                <div>
-                    <div class="flex items-center justify-between mb-3">
-                        <label for="thicknessInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Grubość (mm)</label>
-                    </div>
-                    
-                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                        <div class="relative w-full sm:w-36 shrink-0">
-                            <input type="number" id="thicknessInput" min="0.1" step="0.1" value="10" class="w-full pl-4 pr-12 py-3 text-xl font-extrabold bg-slate-50 dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:border-amber-500 text-slate-900 dark:text-white">
-                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">mm</span>
-                        </div>
-                        
-                        <!-- Szybki wybór grubości -->
-                        <div class="flex flex-wrap gap-1.5" id="thicknessPresets">
-                            <!-- Generowane przez JS -->
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="border-slate-100 dark:border-slate-800">
-
-                <!-- 3. Liczba sztuk i przelicznik -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
-                    <div>
-                        <label for="quantityInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">3. Liczba sztuk</label>
-                        <div class="flex items-center">
-                            <button type="button" id="qtyMinus" class="w-12 h-12 rounded-l-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-2xl flex items-center justify-center transition active:scale-95 border border-slate-300 dark:border-slate-700">−</button>
-                            <input type="number" id="quantityInput" min="1" step="1" value="1" class="w-20 h-12 text-center text-xl font-extrabold bg-white dark:bg-slate-900 border-y border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 z-10">
-                            <button type="button" id="qtyPlus" class="w-12 h-12 rounded-r-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-2xl flex items-center justify-center transition active:scale-95 border border-slate-300 dark:border-slate-700">+</button>
-                        </div>
-                    </div>
-
-                    <!-- Opcjonalna zmiana gęstości -->
-                    <div>
-                        <button type="button" id="toggleDensityBtn" class="text-xs font-semibold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1.5 mb-2 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            Zmień przelicznik (domyślnie 1,45)
-                        </button>
-                        <div id="densityBox" class="hidden flex items-center gap-2">
-                            <input type="number" id="densityInput" min="0.1" step="0.01" value="1.45" class="w-24 px-3 py-2 text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:border-amber-500">
-                            <span class="text-xs text-slate-500 dark:text-slate-400">kg/m² na 1 mm</span>
-                            <button type="button" id="resetDensityBtn" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-medium ml-auto">Reset</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PRAWA KOLUMNA: Wyniki na żywo -->
-            <section class="lg:col-span-5 space-y-4">
-                <div class="bg-slate-900 dark:bg-slate-900 text-white rounded-2xl shadow-lg border border-slate-800 overflow-hidden">
-                    <!-- Główny wynik -->
-                    <div class="p-6 bg-gradient-to-br from-slate-800 to-slate-900 border-b border-slate-800">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Waga całkowita</span>
-                            <span id="liveSummaryBadge" class="text-xs bg-slate-700/80 text-slate-200 px-2 py-0.5 rounded font-medium">1 szt. × 10 mm</span>
-                        </div>
-                        <div class="flex items-baseline gap-2 mt-2">
-                            <span id="resTotalWeight" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums">57,49</span>
-                            <span class="text-xl font-bold text-slate-400">kg</span>
-                        </div>
-                        <div id="resTonsContainer" class="hidden mt-1.5 text-sm font-semibold text-amber-400">
-                            ≈ <span id="resTotalTons">0,000</span> tony (t)
-                        </div>
-                    </div>
-
-                    <!-- Szczegóły obliczeń -->
-                    <div class="p-5 grid grid-cols-2 gap-4 text-sm">
-                        <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
-                            <div class="text-xs text-slate-400 mb-0.5">Waga 1 płyty</div>
-                            <div class="text-lg font-bold tabular-nums"><span id="resSingleWeight">57,49</span> <span class="text-xs font-normal text-slate-400">kg</span></div>
-                        </div>
-                        <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
-                            <div class="text-xs text-slate-400 mb-0.5">Waga 1 m²</div>
-                            <div class="text-lg font-bold tabular-nums"><span id="resWeightPerM2">14,50</span> <span class="text-xs font-normal text-slate-400">kg/m²</span></div>
-                        </div>
-                        <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
-                            <div class="text-xs text-slate-400 mb-0.5">Powierzchnia 1 płyty</div>
-                            <div class="text-lg font-bold tabular-nums"><span id="resSingleArea">3,965</span> <span class="text-xs font-normal text-slate-400">m²</span></div>
-                        </div>
-                        <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
-                            <div class="text-xs text-slate-400 mb-0.5">Powierzchnia razem</div>
-                            <div class="text-lg font-bold tabular-nums"><span id="resTotalArea">3,965</span> <span class="text-xs font-normal text-slate-400">m²</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Przycisk Dodaj do listy -->
-                    <div class="px-5 pb-5">
-                        <button type="button" id="addToListBtn" class="w-full py-3.5 px-4 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                            Dodaj pozycję do listy
-                        </button>
-                    </div>
-                </div>
-            </section>
+      <div class="row hidden" id="customDims">
+        <div>
+          <label class="label" for="customW">Szerokość (mm)</label>
+          <input type="number" id="customW" value="1300" min="1" step="1" />
         </div>
+        <div>
+          <label class="label" for="customL">Długość (mm)</label>
+          <input type="number" id="customL" value="3050" min="1" step="1" />
+        </div>
+      </div>
 
-        <!-- LISTA / KOSZYK POZYCJI -->
-        <section class="mt-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-lg font-bold flex items-center gap-2">
-                        Lista wysyłkowa / Paleta
-                        <span id="cartCountBadge" class="text-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full font-bold">0</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Zsumuj wagę i powierzchnię wielu różnych formatów i grubości</p>
-                </div>
-                <button type="button" id="clearListBtn" class="hidden text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 px-3 py-2 rounded-lg transition border border-red-200 dark:border-red-900/50">
-                    Wyczyść listę
-                </button>
-            </div>
+      <span class="label">Grubość (mm)</span>
+      <div class="thickness-grid" id="thicknessChips"></div>
 
-            <!-- Tabela pozycji -->
-            <div id="cartEmptyState" class="p-10 text-center text-slate-400 dark:text-slate-500">
-                <svg class="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                <p class="text-sm font-medium">Lista jest pusta. Kliknij „Dodaj pozycję do listy”, aby zsumować kilka rodzajów płyt.</p>
-            </div>
+      <div class="row">
+        <div>
+          <label class="label" for="thickness">Grubość ręcznie (0,5–25 mm)</label>
+          <input type="number" id="thickness" value="10" min="0.5" max="25" step="0.5" />
+        </div>
+        <div>
+          <label class="label" for="qty">Liczba płyt (szt.)</label>
+          <input type="number" id="qty" value="1" min="1" step="1" />
+        </div>
+      </div>
 
-            <div id="cartTableWrapper" class="hidden overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 dark:bg-slate-800/50 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                            <th class="py-3 px-4">Format (mm)</th>
-                            <th class="py-3 px-4">Grubość</th>
-                            <th class="py-3 px-4 text-center">Szt.</th>
-                            <th class="py-3 px-4 text-right">Pow. (m²)</th>
-                            <th class="py-3 px-4 text-right">Waga (kg)</th>
-                            <th class="py-3 px-4 text-right w-14"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="cartBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                        <!-- Pozycje dodawane dynamicznie -->
-                    </tbody>
-                    <tfoot class="bg-slate-900 text-white font-bold">
-                        <tr>
-                            <td colspan="2" class="py-4 px-4 text-xs uppercase tracking-wider text-slate-400">RAZEM NA LIŚCIE</td>
-                            <td id="cartTotalQty" class="py-4 px-4 text-center tabular-nums">0</td>
-                            <td id="cartTotalArea" class="py-4 px-4 text-right tabular-nums">0,000 m²</td>
-                            <td class="py-4 px-4 text-right tabular-nums text-amber-400 text-base">
-                                <span id="cartTotalWeight">0,00</span> kg
-                                <div id="cartTotalTons" class="text-[11px] font-normal text-slate-300 hidden"></div>
-                            </td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </section>
-    </main>
+      <div>
+        <label class="label" for="density">Przelicznik (kg/m² na 1 mm grubości)</label>
+        <input type="number" id="density" value="1.45" min="0.5" max="5" step="0.01" />
+      </div>
 
-    <!-- Mały toast powiadomień -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 px-4 py-2.5 rounded-xl shadow-xl font-bold text-sm transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
-        Dodano do listy!
+      <div class="result-box">
+        <div>
+          <div class="result-sub" id="calcDetails">1 szt. • 3,97 m² • 14,50 kg/m²</div>
+          <div class="result-main" id="totalWeight">57,49 kg</div>
+        </div>
+        <div class="result-sub" id="singleWeight" style="text-align:right;">1 szt.: 57,49 kg</div>
+      </div>
+
+      <button class="btn-primary" id="addToList">+ Dodaj do listy</button>
     </div>
 
-    <script>
-        // --- KONFIGURACJA I STAN APLIKACJI ---
-        const state = {
-            format: '30',
-            width: 1300,
-            length: 3050,
-            thickness: 10,
-            quantity: 1,
-            density: 1.45,
-            cart: []
-        };
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="label" style="margin:0;">Lista pozycji</span>
+        <button class="btn-icon" id="clearList" style="padding:4px 8px; font-size:0.78rem;">Wyczyść</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Płyta</th>
+            <th class="num">Szt.</th>
+            <th class="num">Waga</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="listBody">
+          <tr><td colspan="4" style="color:var(--muted); text-align:center;">Brak dodanych pozycji</td></tr>
+        </tbody>
+      </table>
+      <div class="total-bar">
+        <span>Razem:</span>
+        <span id="listTotal">0,00 kg (0 szt.)</span>
+      </div>
+    </div>
+  </div>
 
-        const thicknessPresets = [1, 2, 3, 4, 6, 8, 10, 12, 13, 14];
+  <script>
+    const quickThicknesses = [1, 2, 3, 4, 6, 8, 10, 12, 13, 14, 16, 18, 20, 22, 25];
+    let currentW = 1300;
+    let currentL = 3050;
+    let currentName = "30";
+    let isCustom = false;
+    let items = [];
 
-        // --- ELEMENTY DOM ---
-        const el = {
-            formatBtns: document.querySelectorAll('.format-btn'),
-            selectedFormatDimText: document.getElementById('selectedFormatDimText'),
-            customPanel: document.getElementById('customDimensionsPanel'),
-            customWidth: document.getElementById('customWidth'),
-            customLength: document.getElementById('customLength'),
-            thicknessInput: document.getElementById('thicknessInput'),
-            thicknessPresetsContainer: document.getElementById('thicknessPresets'),
-            quantityInput: document.getElementById('quantityInput'),
-            qtyMinus: document.getElementById('qtyMinus'),
-            qtyPlus: document.getElementById('qtyPlus'),
-            toggleDensityBtn: document.getElementById('toggleDensityBtn'),
-            densityBox: document.getElementById('densityBox'),
-            densityInput: document.getElementById('densityInput'),
-            resetDensityBtn: document.getElementById('resetDensityBtn'),
-            headerDensityBadge: document.getElementById('headerDensityBadge'),
-            
-            // Wyniki
-            resTotalWeight: document.getElementById('resTotalWeight'),
-            resTonsContainer: document.getElementById('resTonsContainer'),
-            resTotalTons: document.getElementById('resTotalTons'),
-            resSingleWeight: document.getElementById('resSingleWeight'),
-            resWeightPerM2: document.getElementById('resWeightPerM2'),
-            resSingleArea: document.getElementById('resSingleArea'),
-            resTotalArea: document.getElementById('resTotalArea'),
-            liveSummaryBadge: document.getElementById('liveSummaryBadge'),
+    const fmt = (n) => n.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-            // Koszyk
-            addToListBtn: document.getElementById('addToListBtn'),
-            clearListBtn: document.getElementById('clearListBtn'),
-            cartCountBadge: document.getElementById('cartCountBadge'),
-            cartEmptyState: document.getElementById('cartEmptyState'),
-            cartTableWrapper: document.getElementById('cartTableWrapper'),
-            cartBody: document.getElementById('cartBody'),
-            cartTotalQty: document.getElementById('cartTotalQty'),
-            cartTotalArea: document.getElementById('cartTotalArea'),
-            cartTotalWeight: document.getElementById('cartTotalWeight'),
-            cartTotalTons: document.getElementById('cartTotalTons'),
+    const thicknessChips = document.getElementById("thicknessChips");
+    const thicknessInput = document.getElementById("thickness");
+    const qtyInput = document.getElementById("qty");
+    const densityInput = document.getElementById("density");
+    const customDims = document.getElementById("customDims");
+    const customW = document.getElementById("customW");
+    const customL = document.getElementById("customL");
 
-            // Motyw i Toast
-            themeToggle: document.getElementById('themeToggle'),
-            iconSun: document.getElementById('iconSun'),
-            iconMoon: document.getElementById('iconMoon'),
-            toast: document.getElementById('toast')
-        };
-
-        // --- FORMATOWANIE LICZB (PL) ---
-        const fmt = (num, decimals = 2) => {
-            return Number(num).toLocaleString('pl-PL', {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
-            });
-        };
-
-        // --- STYLE PRZYCISKÓW FORMATU ---
-        function updateFormatButtonStyles() {
-            el.formatBtns.forEach(btn => {
-                const isActive = btn.dataset.format === state.format;
-                if (isActive) {
-                    btn.className = 'format-btn text-left p-3.5 rounded-xl border-2 border-amber-500 bg-amber-500/10 text-slate-900 dark:text-white transition cursor-pointer shadow-sm' + (btn.dataset.format === 'custom' ? ' col-span-2 flex items-center justify-between' : '');
-                } else {
-                    btn.className = 'format-btn text-left p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 transition cursor-pointer' + (btn.dataset.format === 'custom' ? ' col-span-2 flex items-center justify-between' : '');
-                }
-            });
-        }
-
-        // --- GENEROWANIE PRZYCISKÓW GRUBOŚCI ---
-        function renderThicknessPresets() {
-            el.thicknessPresetsContainer.innerHTML = '';
-            thicknessPresets.forEach(val => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = val;
-                const isActive = Number(state.thickness) === val;
-                btn.className = `px-3 py-2 text-sm font-bold rounded-lg border transition cursor-pointer ${
-                    isActive 
-                        ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500' 
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`;
-                btn.addEventListener('click', () => {
-                    state.thickness = val;
-                    el.thicknessInput.value = val;
-                    renderThicknessPresets();
-                    calculate();
-                });
-                el.thicknessPresetsContainer.appendChild(btn);
-            });
-        }
-
-        // --- GŁÓWNE OBLICZENIA ---
-        function getCalculations() {
-            const w = Math.max(0, parseFloat(state.width) || 0);
-            const l = Math.max(0, parseFloat(state.length) || 0);
-            const t = Math.max(0, parseFloat(state.thickness) || 0);
-            const q = Math.max(1, parseInt(state.quantity, 10) || 1);
-            const d = Math.max(0, parseFloat(state.density) || 0);
-
-            const singleArea = (w / 1000) * (l / 1000);
-            const totalArea = singleArea * q;
-            const weightPerM2 = t * d;
-            const singleWeight = singleArea * weightPerM2;
-            const totalWeight = singleWeight * q;
-
-            return { w, l, t, q, d, singleArea, totalArea, weightPerM2, singleWeight, totalWeight };
-        }
-
-        function calculate() {
-            const c = getCalculations();
-
-            el.selectedFormatDimText.textContent = `${c.w} × ${c.l} mm`;
-            el.headerDensityBadge.textContent = `${fmt(c.d, 2)} kg/m² / mm`;
-            el.liveSummaryBadge.textContent = `${c.q} szt. × ${c.t} mm`;
-
-            el.resSingleArea.textContent = fmt(c.singleArea, 3);
-            el.resTotalArea.textContent = fmt(c.totalArea, 3);
-            el.resWeightPerM2.textContent = fmt(c.weightPerM2, 2);
-            el.resSingleWeight.textContent = fmt(c.singleWeight, 2);
-            el.resTotalWeight.textContent = fmt(c.totalWeight, 2);
-
-            if (c.totalWeight >= 1000) {
-                el.resTonsContainer.classList.remove('hidden');
-                el.resTotalTons.textContent = fmt(c.totalWeight / 1000, 3);
-            } else {
-                el.resTonsContainer.classList.add('hidden');
-            }
-        }
-
-        // --- KOSZYK / LISTA POZYCJI ---
-        function addToCart() {
-            const c = getCalculations();
-            if (c.w <= 0 || c.l <= 0 || c.t <= 0) {
-                showToast('Uzupełnij poprawne wymiary i grubość!', true);
-                return;
-            }
-
-            const label = state.format === 'custom' ? 'Niestand.' : `Format ${state.format}`;
-            state.cart.push({
-                id: Date.now() + Math.random(),
-                label,
-                w: c.w,
-                l: c.l,
-                t: c.t,
-                q: c.q,
-                d: c.d,
-                area: c.totalArea,
-                weight: c.totalWeight
-            });
-
-            renderCart();
-            showToast('Dodano pozycję do listy');
-        }
-
-        window.removeFromCart = function(id) {
-            state.cart = state.cart.filter(item => item.id !== id);
-            renderCart();
-        };
-
-        function renderCart() {
-            el.cartCountBadge.textContent = state.cart.length;
-
-            if (state.cart.length === 0) {
-                el.cartEmptyState.classList.remove('hidden');
-                el.cartTableWrapper.classList.add('hidden');
-                el.clearListBtn.classList.add('hidden');
-                return;
-            }
-
-            el.cartEmptyState.classList.add('hidden');
-            el.cartTableWrapper.classList.remove('hidden');
-            el.clearListBtn.classList.remove('hidden');
-
-            el.cartBody.innerHTML = '';
-            let sumQty = 0;
-            let sumArea = 0;
-            let sumWeight = 0;
-
-            state.cart.forEach(item => {
-                sumQty += item.q;
-                sumArea += item.area;
-                sumWeight += item.weight;
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
-                tr.innerHTML = `
-                    <td class="py-3 px-4">
-                        <div class="font-bold text-slate-900 dark:text-white">${item.label}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">${item.w} × ${item.l} mm</div>
-                    </td>
-                    <td class="py-3 px-4 font-semibold">${item.t} mm</td>
-                    <td class="py-3 px-4 text-center font-bold">${item.q}</td>
-                    <td class="py-3 px-4 text-right tabular-nums">${fmt(item.area, 3)}</td>
-                    <td class="py-3 px-4 text-right font-bold tabular-nums text-slate-900 dark:text-amber-400">${fmt(item.weight, 2)}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button type="button" onclick="removeFromCart(${item.id})" title="Usuń pozycję" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </td>
-                `;
-                el.cartBody.appendChild(tr);
-            });
-
-            el.cartTotalQty.textContent = sumQty;
-            el.cartTotalArea.textContent = `${fmt(sumArea, 3)} m²`;
-            el.cartTotalWeight.textContent = fmt(sumWeight, 2);
-
-            if (sumWeight >= 1000) {
-                el.cartTotalTons.classList.remove('hidden');
-                el.cartTotalTons.textContent = `≈ ${fmt(sumWeight / 1000, 3)} t`;
-            } else {
-                el.cartTotalTons.classList.add('hidden');
-            }
-        }
-
-        // --- POWIADOMIENIE TOAST ---
-        let toastTimer;
-        function showToast(msg) {
-            el.toast.textContent = msg;
-            el.toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2200);
-        }
-
-        // --- EVENT LISTENERS ---
-        el.formatBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.format = btn.dataset.format;
-                if (state.format === 'custom') {
-                    el.customPanel.classList.remove('hidden');
-                    state.width = el.customWidth.value;
-                    state.length = el.customLength.value;
-                } else {
-                    el.customPanel.classList.add('hidden');
-                    state.width = Number(btn.dataset.w);
-                    state.length = Number(btn.dataset.l);
-                }
-                updateFormatButtonStyles();
-                calculate();
-            });
-        });
-
-        el.customWidth.addEventListener('input', (e) => {
-            state.width = e.target.value;
-            calculate();
-        });
-
-        el.customLength.addEventListener('input', (e) => {
-            state.length = e.target.value;
-            calculate();
-        });
-
-        el.thicknessInput.addEventListener('input', (e) => {
-            state.thickness = e.target.value;
-            renderThicknessPresets();
-            calculate();
-        });
-
-        el.quantityInput.addEventListener('input', (e) => {
-            state.quantity = e.target.value;
-            calculate();
-        });
-
-        el.qtyMinus.addEventListener('click', () => {
-            const val = Math.max(1, (parseInt(el.quantityInput.value, 10) || 1) - 1);
-            el.quantityInput.value = val;
-            state.quantity = val;
-            calculate();
-        });
-
-        el.qtyPlus.addEventListener('click', () => {
-            const val = (parseInt(el.quantityInput.value, 10) || 0) + 1;
-            el.quantityInput.value = val;
-            state.quantity = val;
-            calculate();
-        });
-
-        el.toggleDensityBtn.addEventListener('click', () => {
-            el.densityBox.classList.toggle('hidden');
-        });
-
-        el.densityInput.addEventListener('input', (e) => {
-            state.density = e.target.value;
-            calculate();
-        });
-
-        el.resetDensityBtn.addEventListener('click', () => {
-            state.density = 1.45;
-            el.densityInput.value = '1.45';
-            calculate();
-        });
-
-        el.addToListBtn.addEventListener('click', addToCart);
-
-        el.clearListBtn.addEventListener('click', () => {
-            state.cart = [];
-            renderCart();
-        });
-
-        // Przełącznik motywu (jasny / ciemny)
-        el.themeToggle.addEventListener('click', () => {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            el.iconSun.classList.toggle('hidden', !isDark);
-            el.iconMoon.classList.toggle('hidden', isDark);
-        });
-
-        // --- INICJALIZACJA ---
-        updateFormatButtonStyles();
-        renderThicknessPresets();
+    quickThicknesses.forEach(t => {
+      const btn = document.createElement("button");
+      btn.className = "btn-chip" + (t === 10 ? " active" : "");
+      btn.textContent = t;
+      btn.dataset.val = t;
+      btn.addEventListener("click", () => {
+        thicknessInput.value = t;
+        updateChips();
         calculate();
-    </script>
+      });
+      thicknessChips.appendChild(btn);
+    });
+
+    function updateChips() {
+      const val = parseFloat(thicknessInput.value);
+      thicknessChips.querySelectorAll(".btn-chip").forEach(b => {
+        b.classList.toggle("active", parseFloat(b.dataset.val) === val);
+      });
+    }
+
+    document.querySelectorAll("#formatButtons .btn-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#formatButtons .btn-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.dataset.custom) {
+          isCustom = true;
+          currentName = "Niestandard";
+          customDims.classList.remove("hidden");
+        } else {
+          isCustom = false;
+          currentW = parseFloat(btn.dataset.w);
+          currentL = parseFloat(btn.dataset.l);
+          currentName = btn.dataset.name;
+          customDims.classList.add("hidden");
+        }
+        calculate();
+      });
+    });
+
+    function getValues() {
+      const w = isCustom ? (parseFloat(customW.value) || 0) : currentW;
+      const l = isCustom ? (parseFloat(customL.value) || 0) : currentL;
+      const t = Math.min(25, Math.max(0, parseFloat(thicknessInput.value) || 0));
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const density = parseFloat(densityInput.value) || 1.45;
+      const areaSingle = (w * l) / 1_000_000;
+      const weightPerM2 = t * density;
+      const weightSingle = areaSingle * weightPerM2;
+      const weightTotal = weightSingle * qty;
+      return { w, l, t, qty, density, areaSingle, weightPerM2, weightSingle, weightTotal };
+    }
+
+    function calculate() {
+      const v = getValues();
+      document.getElementById("calcDetails").textContent =
+        `${v.qty} szt. • ${fmt(v.areaSingle * v.qty)} m² • ${fmt(v.weightPerM2)} kg/m²`;
+      document.getElementById("totalWeight").textContent = `${fmt(v.weightTotal)} kg`;
+      document.getElementById("singleWeight").textContent = `1 szt.: ${fmt(v.weightSingle)} kg`;
+    }
+
+    function renderList() {
+      const body = document.getElementById("listBody");
+      if (items.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center;">Brak dodanych pozycji</td></tr>';
+        document.getElementById("listTotal").textContent = "0,00 kg (0 szt.)";
+        return;
+      }
+      let totalKg = 0;
+      let totalQty = 0;
+      body.innerHTML = items.map((item, idx) => {
+        totalKg += item.weightTotal;
+        totalQty += item.qty;
+        return `
+          <tr>
+            <td><strong>${item.label}</strong><br><small style="color:var(--muted)">${item.w}×${item.l} • ${item.t} mm</small></td>
+            <td class="num">${item.qty}</td>
+            <td class="num">${fmt(item.weightTotal)} kg</td>
+            <td class="num"><button class="btn-del" data-idx="${idx}" title="Usuń">×</button></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("listTotal").textContent = `${fmt(totalKg)} kg (${totalQty} szt.)`;
+      body.querySelectorAll(".btn-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          items.splice(parseInt(btn.dataset.idx, 10), 1);
+          renderList();
+        });
+      });
+    }
+
+    document.getElementById("addToList").addEventListener("click", () => {
+      const v = getValues();
+      if (v.weightTotal <= 0) return;
+      items.push({ label: currentName, ...v });
+      renderList();
+    });
+
+    document.getElementById("clearList").addEventListener("click", () => {
+      items = [];
+      renderList();
+    });
+
+    [thicknessInput, qtyInput, densityInput, customW, customL].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === thicknessInput) updateChips();
+        calculate();
+      });
+    });
+
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+    });
+
+    calculate();
+  </script>
 </body>
 </html>
